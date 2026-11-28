@@ -57,8 +57,15 @@ hostname="$3"
 secpol="$4"
 policy_rel="$5"
 extra=()
+# mkqnximage sets LC_COLLATE=C because it joins option files in glob order,
+# but the qnx800 image sets LC_ALL=en_US.UTF-8, which overrides it. With
+# --secpol the parts of secpolgen_start.sh then come out in the wrong order
+# (mount before the disk driver). Builds without --secpol keep the old
+# environment. See docs/PITFALLS.md, pitfall 12.
+locale_env=()
 if [[ -n "$secpol" ]]; then
   extra+=("--secpol=$secpol")
+  locale_env=(env LC_ALL=C)
 fi
 if [[ -n "$policy_rel" ]]; then
   extra+=("--policy=$HOME/$policy_rel")
@@ -73,8 +80,8 @@ if [[ ! -f "$pubkey" ]]; then
   exit 1
 fi
 echo "Using SSH public key $pubkey"
-echo "mkqnximage --type=qemu --arch=$arch --hostname=$hostname --clean --build --noprompt --ssh-ident=$pubkey${extra[*]:+ ${extra[*]}}"
-mkqnximage \
+echo "${locale_env[*]:+${locale_env[*]} }mkqnximage --type=qemu --arch=$arch --hostname=$hostname --clean --build --noprompt --ssh-ident=$pubkey${extra[*]:+ ${extra[*]}}"
+"${locale_env[@]}" mkqnximage \
   --type=qemu \
   --arch="$arch" \
   --hostname="$hostname" \

@@ -163,3 +163,37 @@ That run is [docs/evidence/up.log](evidence/up.log). It did not rebuild the imag
 **Cause.** HVF (Hypervisor.framework) runs a guest of the host's own CPU architecture. An Intel Mac has no aarch64 hardware to give the guest, so the only path is TCG, which translates every guest instruction. That is correct but slower, so `up.sh` waits up to 600 seconds on Intel instead of 180.
 
 **Fix.** Leave `QNX_QEMU_ACCEL` unset. Look at the tail of `output/serial.log`: if it is still printing startup lines, the guest is slow, not broken, and `QNX_BOOT_TIMEOUT=1200 ./scripts/up.sh` gives it more time. If it stopped, compare its last line with pitfalls 2, 3, and 6.
+
+## 12. Image built with `--secpol` does not mount /boot, /system, /data (Invalid argument)
+
+**Symptom.** An image built with `QNX_SECPOL=develop ./scripts/build-image.sh` boots, but SSH never comes up. `output/serial.log` (2026-11-28) contains:
+
+```text
+Unable to access /dev/hd0
+mount: Can't mount /boot (type qnx6)
+mount: Possible reason: Invalid argument
+mount: Can't mount /system (type qnx6)
+mount: Possible reason: Invalid argument
+mount: Can't mount /data (type qnx6)
+mount: Possible reason: Invalid argument
+No system file system, giving up.
+---> Starting policy generator
+mount: Can't mount /data (type qnx6)
+mount: Possible reason: Invalid argument
+secpolgenerate: ignoring missing policy file /data/var/secpol/secpol.bin
+```
+
+Adding `format=vmdk` to the `-drive` option of `run.sh` gives the same log line for line, so the disk format is not the cause.
+
+**Cause.** `mkqnximage` builds each part of the boot script by joining files with a glob, `sed -e {} output/option_files/${group}.*` (`~/qnx800/host/common/bin/mkqnximage`, line 777). It relies on the C sort order, where `~` sorts after digits, and sets `export LC_COLLATE=C` for that (line 9). The `qnx800` Docker image is built from the docker-mac Dockerfile, which sets `ENV LC_ALL en_US.UTF-8` (lines 13–17 of `~/.cache/qnx-macos-qemu/docker-mac/docker-mac/Dockerfile`). `LC_ALL` overrides `LC_COLLATE`, so the glob sorts in en_US order, where `~` is ignored:
+
+| Group | en_US order (wrong) | C order (QNX's) |
+|---|---|---|
+| `secpolgen` | `.~20`, `.20` | `.20`, `.~20` |
+| `ifs_start` | `.~30.builtin`, `.50.builtin`, `.50.type_qemu`, `.60.opt_secpol`, `.~80.builtin`, `.custom` | `.50.builtin`, `.50.type_qemu`, `.60.opt_secpol`, `.custom`, `.~30.builtin`, `.~80.builtin` |
+
+In `output/build/secpolgen_start.sh` the `mount … /data` and `secpolgenerate` lines then come before `devb-virtio … waitfor /dev/hd0`. In `output/inc/_ifs_start.inc`, `startup.sh` comes before the policy generator.
+
+**Fix.** `build-image.sh` runs `mkqnximage` under `env LC_ALL=C` when `QNX_SECPOL` is set and is not `no`. The command it prints starts with `env LC_ALL=C`. Before you boot, check that in `output/build/secpolgen_start.sh` the `devb-virtio … waitfor /dev/hd0` line comes before `mount -t qnx6 -r … /data`.
+
+An image built without `QNX_SECPOL` is also put together in en_US order (in its `_ifs_start.inc`, `startup.sh` comes before `rtc`). It boots, and it is left as it is.

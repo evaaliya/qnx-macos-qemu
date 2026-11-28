@@ -274,6 +274,8 @@ QNX qnx-a64 8.0.0 2026/06/05-16:21:14EDT QEMU_virt aarch64le
 
 Full log: [docs/evidence/up-second.log](docs/evidence/up-second.log). There is no `mkqnximage` line in either log.
 
+To rebuild a second image with a QNX security policy setting in its own folder, set `QNX_SECPOL` (`develop`, `open` or `secure`; optional `QNX_POLICY` is a policy text file under `$HOME`): `QNX_SECPOL=develop TARGET_DIR="$HOME/qnxprojects/targets/qemu-qnx800-aarch64le-secpol" ./scripts/build-image.sh`. Without `QNX_SECPOL` the `mkqnximage` command does not change.
+
 `QNX_QEMU_ACCEL=hvf` is not the default. On this image it stops in `gic_v3.c:966` and SSH never comes up. See [docs/PITFALLS.md](docs/PITFALLS.md).
 
 `./scripts/new-project.sh NAME` creates `~/qnxprojects/NAME`. `./scripts/run-on-qnx.sh PATH` builds that project and runs it on the guest. `./scripts/deploy-example.sh` only calls `run-on-qnx.sh` for `examples/hello-qnx`. After `Hello QNX!`, continue in [docs/TUTORIAL.md](docs/TUTORIAL.md).

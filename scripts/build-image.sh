@@ -23,6 +23,23 @@ QNX_TARGET_DIR="$TARGET_DIR"
 rel="$(qnx_home_rel "$TARGET_DIR")" || qnx_die "TARGET_DIR must be inside $HOME so the container can see it. Got: $TARGET_DIR"
 qnx_reject_odd_path "$rel"
 
+# Optional security policy settings for mkqnximage (opt_secpol, opt_policy).
+# QNX_SECPOL empty or "no": the mkqnximage command is the same as without it.
+# QNX_POLICY: a text policy file inside $HOME, passed as --policy.
+secpol="${QNX_SECPOL:-}"
+case "$secpol" in
+  ""|no) secpol="" ;;
+  develop|open|secure) ;;
+  *) qnx_die "QNX_SECPOL must be empty, no, develop, open or secure. Got: $secpol" ;;
+esac
+policy_rel=""
+if [[ -n "${QNX_POLICY:-}" ]]; then
+  [[ -f "$QNX_POLICY" ]] || qnx_die "QNX_POLICY is not a file: $QNX_POLICY"
+  policy_abs="$(cd "$(dirname "$QNX_POLICY")" && pwd)/$(basename "$QNX_POLICY")"
+  policy_rel="$(qnx_home_rel "$policy_abs")" || qnx_die "QNX_POLICY must be inside $HOME so the container can see it. Got: $policy_abs"
+  qnx_reject_odd_path "$policy_rel"
+fi
+
 mkdir -p "$TARGET_DIR/local/snippets"
 cp -f "$ROOT/qemu-aarch64le/local/snippets/"*.custom "$TARGET_DIR/local/snippets/"
 cp -f "$ROOT/qemu-aarch64le/run.sh" "$TARGET_DIR/run.sh"
@@ -32,11 +49,20 @@ qnx_info "Building in container $QNX_BUILD_CONTAINER at \$HOME/$rel"
 qnx_info "Host directory: $TARGET_DIR"
 
 # Do not cd to the Mac path (/Users/...). The container mount is $HOME -> /home/$USER.
-docker exec -i "$QNX_BUILD_CONTAINER" bash -s -- "$rel" "$QNX_ARCH" "$QNX_HOSTNAME" <<'EOS'
+docker exec -i "$QNX_BUILD_CONTAINER" bash -s -- "$rel" "$QNX_ARCH" "$QNX_HOSTNAME" "$secpol" "$policy_rel" <<'EOS'
 set -eo pipefail
 rel="$1"
 arch="$2"
 hostname="$3"
+secpol="$4"
+policy_rel="$5"
+extra=()
+if [[ -n "$secpol" ]]; then
+  extra+=("--secpol=$secpol")
+fi
+if [[ -n "$policy_rel" ]]; then
+  extra+=("--policy=$HOME/$policy_rel")
+fi
 source /usr/local/qnx/env/bin/activate
 source "$HOME/qnx800/qnxsdp-env.sh"
 cd "$HOME/$rel"
@@ -47,6 +73,7 @@ if [[ ! -f "$pubkey" ]]; then
   exit 1
 fi
 echo "Using SSH public key $pubkey"
+echo "mkqnximage --type=qemu --arch=$arch --hostname=$hostname --clean --build --noprompt --ssh-ident=$pubkey${extra[*]:+ ${extra[*]}}"
 mkqnximage \
   --type=qemu \
   --arch="$arch" \
@@ -54,7 +81,8 @@ mkqnximage \
   --clean \
   --build \
   --noprompt \
-  --ssh-ident="$pubkey"
+  --ssh-ident="$pubkey" \
+  "${extra[@]}"
 ls -la output/ifs.bin output/disk-qemu.vmdk output/disk-qemu
 EOS
 

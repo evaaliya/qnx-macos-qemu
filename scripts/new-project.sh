@@ -51,7 +51,7 @@ TARGET := $name
 all: \$(TARGET)
 
 \$(TARGET): main.c
-	\$(CC) -V\$(QCC_SPEC) -Wall -o \$(TARGET) main.c
+	\$(CC) -V\$(QCC_SPEC) -Wall -g -O0 -o \$(TARGET) main.c
 
 clean:
 	rm -f \$(TARGET)

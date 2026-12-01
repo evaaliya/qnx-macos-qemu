@@ -25,15 +25,13 @@ It prints `OK`. The same command with `localhost` prints `Connection refused` an
 
 ## 2. Build with debug information
 
-The Makefile that `./scripts/new-project.sh` writes compiles without `-g`. Without it `gdb` knows only addresses: `break main` answers `Breakpoint 1 at 0x7dc`, and `next` answers `which has no line number information`. `file` still says `with debug_info`; that information comes from the QNX startup code, not from `main.c`.
+The Makefile that `./scripts/new-project.sh` writes compiles with `-g -O0`. `-g` adds line numbers and variable names; `-O0` keeps the compiler from removing or reordering variables. After `./scripts/run-on-qnx.sh ~/qnxprojects/NAME` the compile line is `qcc -Vgcc_ntoaarch64le -Wall -g -O0 -o NAME main.c`, and `break main` answers `Breakpoint 1 at 0x7dc: file main.c, line 5.` The script copies the program to `/tmp/NAME` on the guest.
 
-Add `-g -O0` (replace `NAME` with the project name):
+A project created before 2026-12-02 compiles without `-g`. Then `gdb` knows only addresses: `break main` answers `Breakpoint 1 at 0x7dc`, and `next` answers `which has no line number information`. `file` still says `with debug_info`; that information comes from the QNX startup code, not from `main.c`. Add the flags to such a project (replace `NAME` with its name):
 
 ```bash
 sed -i '' 's/-Wall -o/-Wall -g -O0 -o/' ~/qnxprojects/NAME/Makefile
 ```
-
-After `./scripts/run-on-qnx.sh ~/qnxprojects/NAME` the compile line is `qcc -Vgcc_ntoaarch64le -Wall -g -O0 -o NAME main.c`, and `break main` answers `Breakpoint 1 at 0x7dc: file main.c, line 5.` The script copies the program to `/tmp/NAME` on the guest.
 
 ## 3. Find a crash
 
@@ -41,10 +39,6 @@ Create a project and a program that crashes on purpose. The loop runs three time
 
 ```bash
 ./scripts/new-project.sh crash
-```
-
-```bash
-sed -i '' 's/-Wall -o/-Wall -g -O0 -o/' ~/qnxprojects/crash/Makefile
 ```
 
 ```bash

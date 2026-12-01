@@ -58,14 +58,13 @@ secpol="$4"
 policy_rel="$5"
 extra=()
 # mkqnximage sets LC_COLLATE=C because it joins option files in glob order,
-# but the qnx800 image sets LC_ALL=en_US.UTF-8, which overrides it. With
-# --secpol the parts of secpolgen_start.sh then come out in the wrong order
-# (mount before the disk driver). Builds without --secpol keep the old
-# environment. See docs/PITFALLS.md, pitfall 12.
-locale_env=()
+# but the qnx800 image sets LC_ALL=en_US.UTF-8, which overrides it. Run it
+# under LC_ALL=C so the files join in the order mkqnximage expects. With
+# --secpol the wrong order mounts /data before the disk driver starts.
+# See docs/PITFALLS.md, pitfall 12.
+locale_env=(env LC_ALL=C)
 if [[ -n "$secpol" ]]; then
   extra+=("--secpol=$secpol")
-  locale_env=(env LC_ALL=C)
 fi
 if [[ -n "$policy_rel" ]]; then
   extra+=("--policy=$HOME/$policy_rel")

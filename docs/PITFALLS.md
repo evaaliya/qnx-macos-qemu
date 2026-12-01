@@ -194,6 +194,6 @@ Adding `format=vmdk` to the `-drive` option of `run.sh` gives the same log line 
 
 In `output/build/secpolgen_start.sh` the `mount … /data` and `secpolgenerate` lines then come before `devb-virtio … waitfor /dev/hd0`. In `output/inc/_ifs_start.inc`, `startup.sh` comes before the policy generator.
 
-**Fix.** `build-image.sh` runs `mkqnximage` under `env LC_ALL=C` when `QNX_SECPOL` is set and is not `no`. The command it prints starts with `env LC_ALL=C`. Before you boot, check that in `output/build/secpolgen_start.sh` the `devb-virtio … waitfor /dev/hd0` line comes before `mount -t qnx6 -r … /data`.
+**Fix.** `build-image.sh` runs `mkqnximage` under `env LC_ALL=C` for every build. The command it prints starts with `env LC_ALL=C`. With `QNX_SECPOL` set, check before you boot that in `output/build/secpolgen_start.sh` the `devb-virtio … waitfor /dev/hd0` line comes before `mount -t qnx6 -r … /data`.
 
-An image built without `QNX_SECPOL` is also put together in en_US order (in its `_ifs_start.inc`, `startup.sh` comes before `rtc`). It boots, and it is left as it is.
+Builds without `QNX_SECPOL` were also put together in en_US order, and they booted. On 2026-12-01 the same image was built under `env LC_ALL=C` in its own folder: in its `output/inc/_ifs_start.inc` the `rtc` lines (8 and 10) come before `startup.sh` (18), where the en_US build has `startup.sh` at line 5 and `rtc` at 14 and 16. `QNX_TARGET_DIR=<that folder> ./scripts/up.sh` exited 0 with `Hello QNX!`, the `uname` line and `/proc/boot/procnto-smp-instr`, and `./tests/smoke.sh` printed `smoke ok`.

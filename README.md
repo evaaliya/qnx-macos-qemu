@@ -328,6 +328,7 @@ GitHub Actions runs `shellcheck` and `bash -n` on the scripts. It does not insta
 ## More documentation
 
 - [docs/TUTORIAL.md](docs/TUTORIAL.md) — part 2, your own program
+- [docs/DEBUGGING.md](docs/DEBUGGING.md) — part 3, debug a program with gdb
 - [docs/PITFALLS.md](docs/PITFALLS.md) — each failure, with the command output
 - [AGENTS.md](AGENTS.md) — notes for coding agents
 

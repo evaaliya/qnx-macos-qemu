@@ -127,3 +127,5 @@ error: This project is not under $HOME (/tmp/not-home-qnx). The qnx-build contai
 ```
 
 Boot failures are [docs/PITFALLS.md](PITFALLS.md).
+
+Next: debug the program with gdb in [docs/DEBUGGING.md](DEBUGGING.md).

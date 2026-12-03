@@ -12,13 +12,13 @@ ntoaarch64-gdb ──▶ host.docker.internal:8000 ──▶ 127.0.0.1:8000 ─�
 ```
 
 - `ntoaarch64-gdb` is part of the Linux host tools, so it runs in the `qnx-build` container.
-- `qconn` already runs on the guest and listens on port 8000, its default. `run.sh` forwards that port to `127.0.0.1:8000` on the Mac.
+- `qconn` already runs on the guest and listens on port 8000, its default. `run.sh` forwards that port to `127.0.0.1:8000` on the Mac. If you started the guest with `QNX_QCONN_PORT`, use that port instead of 8000 in the commands on this page.
 - Inside the container, `localhost` is the container itself. `host.docker.internal` is the name Docker Desktop gives the Mac.
 
 ## 1. Check the connection
 
 ```bash
-docker exec qnx-build bash -c 'timeohost.docker.internal/8000" && echo OK || echo FAIL'
+docker exec qnx-build bash -c 'timeout 3 bash -c "</dev/tcp/host.docker.internal/8000" && echo OK || echo FAIL'
 ```
 
 It prints `OK`. The same command with `localhost` prints `Connection refused` and `FAIL`, because nothing listens on port 8000 inside the container.

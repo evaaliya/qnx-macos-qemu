@@ -263,6 +263,8 @@ uname -a
 
 `qconn` is forwarded to port 8000 on the Mac. Both forwarded ports, 2222 and 8000, listen on `127.0.0.1` only, so other machines on your network cannot reach the guest.
 
+If a port is taken on your Mac, `up.sh` stops before starting QEMU. Pick other Mac ports with `QNX_SSH_PORT` (default 2222) and `QNX_QCONN_PORT` (default 8000), for example `QNX_QCONN_PORT=8001 ./scripts/up.sh`, and export them for later `run-on-qnx.sh` and `smoke.sh` runs. The guest side stays 22 and 8000.
+
 Running `./scripts/up.sh` again does not rebuild the image and does not start a second QEMU. The second run on this machine finished in 3 seconds and printed:
 
 ```text

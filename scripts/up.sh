@@ -32,9 +32,12 @@ else
   if [[ -e "$QNX_TARGET_DIR/output/qemu.pid" ]]; then
     rm -f "$QNX_TARGET_DIR/output/qemu.pid"
   fi
-  if command -v lsof >/dev/null 2>&1 && lsof -nP -iTCP:"$QNX_SSH_PORT" -sTCP:LISTEN >/dev/null 2>&1; then
-    qnx_die "TCP port $QNX_SSH_PORT is already in use. Free it, or stop the other QEMU, then re-run."
-  fi
+  # QEMU exits if it cannot forward a port, so check both before starting it.
+  for port in "$QNX_SSH_PORT" "$QNX_QCONN_PORT"; do
+    if command -v lsof >/dev/null 2>&1 && lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1; then
+      qnx_die "TCP port $port is already in use. Free it, stop the other QEMU, or pick another port with QNX_SSH_PORT or QNX_QCONN_PORT, then re-run."
+    fi
+  done
   if ! command -v python3 >/dev/null 2>&1; then
     qnx_die "python3 is required to detach QEMU so it keeps running after this script exits."
   fi

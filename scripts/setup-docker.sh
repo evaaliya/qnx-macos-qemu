@@ -88,8 +88,8 @@ start_if_stopped() {
   docker start "$QNX_BUILD_CONTAINER" >/dev/null
 }
 
-if qnx_container_exists && [[ "$(docker inspect -f '{{.Config.Image}}' qnx-build 2>/dev/null)" != *qnx800* ]]; then
-  qnx_die "Container qnx-build was made from another image. Remove it: docker rm -f qnx-build"
+if qnx_container_exists && [[ "$(docker inspect -f '{{.Config.Image}}' "$QNX_BUILD_CONTAINER" 2>/dev/null)" != *"$QNX_BUILD_IMAGE"* ]]; then
+  qnx_die "Container $QNX_BUILD_CONTAINER was made from another image. Remove it: docker rm -f $QNX_BUILD_CONTAINER"
 fi
 if image_exists && qnx_container_exists; then
   echo "OK   Docker image ${QNX_BUILD_IMAGE}:latest already exists"
@@ -112,7 +112,6 @@ if ! image_exists; then
   else
     echo "    The image is linux/amd64. On Apple Silicon, Docker runs it under emulation."
   fi
-  export DOCKER_DEFAULT_PLATFORM=linux/amd64
   (
     cd "$scripts_dir"
     bash ./docker-build-qnx-image.sh

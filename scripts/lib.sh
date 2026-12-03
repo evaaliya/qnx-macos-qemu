@@ -13,6 +13,7 @@ QNX_MACOS_QEMU_LIB=1
 : "${QNX_BUILD_IMAGE:=qnx800}"
 : "${QNX_TARGET_DIR:=$HOME/qnxprojects/targets/qemu-qnx800-aarch64le}"
 : "${QNX_SSH_PORT:=2222}"
+: "${QNX_QCONN_PORT:=8000}"
 : "${QNX_SSH_USER:=root}"
 : "${QNX_SSH_KEY:=$HOME/.ssh/id_ed25519}"
 : "${QNX_HOSTNAME:=qnx-a64}"

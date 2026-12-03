@@ -133,8 +133,8 @@ qnx_ssh_options() {
     -i "$QNX_SSH_KEY" \
     -o BatchMode=yes \
     -o IdentitiesOnly=yes \
-    -o StrictHostKeyChecking=accept-new \
-    -o "UserKnownHostsFile=$QNX_TARGET_DIR/output/ssh_known_hosts" \
+    -o StrictHostKeyChecking=yes \
+    -o "UserKnownHostsFile=$QNX_TARGET_DIR/local/ssh-ident" \
     -o ConnectTimeout="${QNX_SSH_CONNECT_TIMEOUT:-8}"
 }
 
@@ -157,8 +157,8 @@ qnx_scp_to_guest() {
     -i "$QNX_SSH_KEY" \
     -o BatchMode=yes \
     -o IdentitiesOnly=yes \
-    -o StrictHostKeyChecking=accept-new \
-    -o "UserKnownHostsFile=$QNX_TARGET_DIR/output/ssh_known_hosts" \
+    -o StrictHostKeyChecking=yes \
+    -o "UserKnownHostsFile=$QNX_TARGET_DIR/local/ssh-ident" \
     -o ConnectTimeout="${QNX_SSH_CONNECT_TIMEOUT:-8}" \
     "$src" "$QNX_SSH_USER@localhost:$dest"
 }

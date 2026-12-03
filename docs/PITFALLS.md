@@ -94,15 +94,15 @@ The image directory has to live under your home folder. The script stops if it d
 
 **Cause.** `mkqnximage` copies the public key you pass with `--ssh-ident` into the guest at build time. A key created after the build is not in `authorized_keys`. Passing the Mac path `/Users/.../.ssh/id_ed25519.pub` also fails, because the container sees that file at `/home/<user>/.ssh/id_ed25519.pub`.
 
-**Fix.** `scripts/ensure-ssh-key.sh` creates `~/.ssh/id_ed25519` when it is missing and refuses to overwrite an existing key. `build-image.sh` runs that first, then tells `mkqnximage` to use `$HOME/.ssh/id_ed25519.pub` inside the container. On this machine the existing key was left unchanged (same SHA-256 before and after).
+**Fix.** `scripts/ensure-ssh-key.sh` creates `~/.ssh/id_ed25519` when it is missing and refuses to overwrite an existing key. `build-image.sh` runs that first, then tells `mkqnximage` to use the public half of `QNX_SSH_KEY` (by default `~/.ssh/id_ed25519.pub`) at its `$HOME` path inside the container. On this machine the existing key was left unchanged (same SHA-256 before and after).
 
-If you replace the key later, rebuild the image. A rebuild also creates a new host key. If SSH then says `REMOTE HOST IDENTIFICATION HAS CHANGED`:
+If you replace the key later, rebuild the image.
+
+A rebuild keeps the guest host key. `mkqnximage --sshd-pregen=yes` (the default) generates it once in `local/misc_files/` and writes the matching known_hosts file `local/ssh-ident`. `--clean` only empties `output/`. Checked 2026-12-03: the key from 2026-11-13 was still in the image built on 2026-11-14. The scripts check the guest strictly against `local/ssh-ident`. A new host key appears only when the image directory is deleted, and then `mkqnximage` writes a new `local/ssh-ident` too. Your own `ssh -p 2222 root@localhost` uses `~/.ssh/known_hosts`; if it says `REMOTE HOST IDENTIFICATION HAS CHANGED`:
 
 ```bash
 ssh-keygen -R '[localhost]:2222'
 ```
-
-The scripts keep their own `known_hosts` file in the image's `output/` directory, so they accept the new key on their own.
 
 ## 9. `QNX_QEMU_ACCEL=hvf` does not boot this image
 

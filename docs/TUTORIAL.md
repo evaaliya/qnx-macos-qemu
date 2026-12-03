@@ -71,8 +71,8 @@ SSH uses port 2222 and the key `./scripts/ensure-ssh-key.sh` created. From the M
 ```bash
 ssh -p 2222 -i ~/.ssh/id_ed25519 \
   -o BatchMode=yes -o IdentitiesOnly=yes \
-  -o StrictHostKeyChecking=accept-new \
-  -o UserKnownHostsFile=~/qnxprojects/targets/qemu-qnx800-aarch64le/output/ssh_known_hosts \
+  -o StrictHostKeyChecking=yes \
+  -o UserKnownHostsFile=~/qnxprojects/targets/qemu-qnx800-aarch64le/local/ssh-ident \
   root@localhost
 ```
 

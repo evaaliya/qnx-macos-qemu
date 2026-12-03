@@ -23,6 +23,11 @@ QNX_TARGET_DIR="$TARGET_DIR"
 rel="$(qnx_home_rel "$TARGET_DIR")" || qnx_die "TARGET_DIR must be inside $HOME so the container can see it. Got: $TARGET_DIR"
 qnx_reject_odd_path "$rel"
 
+# The public key that mkqnximage bakes into the guest. It must be the pair of
+# QNX_SSH_KEY, the key the other scripts log in with.
+pub_rel="$(qnx_home_rel "${QNX_SSH_KEY}.pub")" || qnx_die "QNX_SSH_KEY must be inside $HOME so the container can see ${QNX_SSH_KEY}.pub. Got: $QNX_SSH_KEY"
+qnx_reject_odd_path "$pub_rel"
+
 # Optional security policy settings for mkqnximage (opt_secpol, opt_policy).
 # QNX_SECPOL empty or "no": the mkqnximage command is the same as without it.
 # QNX_POLICY: a text policy file inside $HOME, passed as --policy.
@@ -49,13 +54,14 @@ qnx_info "Building in container $QNX_BUILD_CONTAINER at \$HOME/$rel"
 qnx_info "Host directory: $TARGET_DIR"
 
 # Do not cd to the Mac path (/Users/...). The container mount is $HOME -> /home/$USER.
-docker exec -i "$QNX_BUILD_CONTAINER" bash -s -- "$rel" "$QNX_ARCH" "$QNX_HOSTNAME" "$secpol" "$policy_rel" <<'EOS'
+docker exec -i "$QNX_BUILD_CONTAINER" bash -s -- "$rel" "$QNX_ARCH" "$QNX_HOSTNAME" "$secpol" "$policy_rel" "$pub_rel" <<'EOS'
 set -eo pipefail
 rel="$1"
 arch="$2"
 hostname="$3"
 secpol="$4"
 policy_rel="$5"
+pub_rel="$6"
 extra=()
 # mkqnximage sets LC_COLLATE=C because it joins option files in glob order,
 # but the qnx800 image sets LC_ALL=en_US.UTF-8, which overrides it. Run it
@@ -73,7 +79,7 @@ source /usr/local/qnx/env/bin/activate
 source "$HOME/qnx800/qnxsdp-env.sh"
 cd "$HOME/$rel"
 echo "Container build directory: $(pwd)"
-pubkey="$HOME/.ssh/id_ed25519.pub"
+pubkey="$HOME/$pub_rel"
 if [[ ! -f "$pubkey" ]]; then
   echo "error: $pubkey is not visible in the container. Create it on the Mac before building." >&2
   exit 1
@@ -92,8 +98,6 @@ echo "${locale_env[*]:+${locale_env[*]} }mkqnximage --type=qemu --arch=$arch --h
 ls -la output/ifs.bin output/disk-qemu.vmdk output/disk-qemu
 EOS
 
-rm -f "$TARGET_DIR/output/ssh_known_hosts"
-
 echo
 echo "Build finished."
 echo "Start the guest from the Mac (not from Docker):"
@@ -102,5 +106,3 @@ echo "or:"
 echo "  cd $TARGET_DIR && ./run.sh"
 echo "Then:"
 echo "  ssh -p $QNX_SSH_PORT -i $QNX_SSH_KEY $QNX_SSH_USER@localhost"
-echo "If SSH reports a changed host key after this rebuild:"
-echo "  ssh-keygen -R '[localhost]:$QNX_SSH_PORT'"

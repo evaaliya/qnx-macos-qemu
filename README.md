@@ -104,8 +104,11 @@ Install [Visual Studio Code](https://code.visualstudio.com/) if you want an edit
 
 **You should see** the app on disk. On this machine:
 
-```text
+```bash
 defaults read "/Applications/Visual Studio Code.app/Contents/Info" CFBundleShortVersionString
+```
+
+```text
 1.103.2
 ```
 
@@ -125,8 +128,11 @@ Install QNX Software Center for macOS from the myQNX account and open it. On thi
 
 **You should see** the application. On this machine:
 
-```text
+```bash
 defaults read "/Applications/QNX Software Center.app/Contents/Info" CFBundleShortVersionString
+```
+
+```text
 1.7.0
 ```
 
@@ -276,7 +282,7 @@ QNX qnx-a64 8.0.0 2026/06/05-16:21:14EDT QEMU_virt aarch64le
 
 Full log: [docs/evidence/up-second.log](docs/evidence/up-second.log). There is no `mkqnximage` line in either log.
 
-To rebuild a second image with a QNX security policy setting in its own folder, set `QNX_SECPOL` (`develop`, `open` or `secure`; optional `QNX_POLICY` is a policy text file under `$HOME`): `QNX_SECPOL=develop TARGET_DIR="$HOME/qnxprojects/targets/qemu-qnx800-aarch64le-secpol" ./scripts/build-image.sh`. Without `QNX_SECPOL` the `mkqnximage` command does not change.
+To rebuild a second image with a QNX security policy setting in its own folder, set `QNX_SECPOL` (`develop`, `open` or `secure`; optional `QNX_POLICY` is a policy text file under `$HOME`): `QNX_SECPOL=develop QNX_TARGET_DIR="$HOME/qnxprojects/targets/qemu-qnx800-aarch64le-secpol" ./scripts/build-image.sh`. Without `QNX_SECPOL` the `mkqnximage` command does not change. Both guests use the same Mac ports, so stop the default one with `./scripts/down.sh` first, then start and stop the second with the same folder: `QNX_TARGET_DIR="$HOME/qnxprojects/targets/qemu-qnx800-aarch64le-secpol" ./scripts/up.sh` and `QNX_TARGET_DIR="$HOME/qnxprojects/targets/qemu-qnx800-aarch64le-secpol" ./scripts/down.sh`.
 
 `QNX_QEMU_ACCEL=hvf` is not the default. On this image it stops in `gic_v3.c:966` and SSH never comes up. See [docs/PITFALLS.md](docs/PITFALLS.md).
 

@@ -106,22 +106,22 @@ Program received signal SIGSEGV, Segmentation fault.
 __generic_strlen () at /builds/workspace/QNXOS_805/build_aarch64/lib/c/string/aarch64/strlen.S:147
 (gdb) bt
 #0  __generic_strlen () at /builds/workspace/QNXOS_805/build_aarch64/lib/c/string/aarch64/strlen.S:147
-#1  0x00000000100c0934 in count_letters (text=0x0) at main.c:8
-#2  0x00000000100c09bc in main () at main.c:22
+#1  0x00000000100c0934 in count_letters (text=0x0) at main.c:7
+#2  0x00000000100c09bc in main () at main.c:19
 (gdb) up
-#1  0x00000000100c0934 in count_letters (text=0x0) at main.c:8
-8           for (size_t k = 0; k < strlen(text); k++) {
+#1  0x00000000100c0934 in count_letters (text=0x0) at main.c:7
+7           for (size_t k = 0; k < strlen(text); k++) {
 (gdb) print text
 $1 = 0x0
 (gdb) up
-#2  0x00000000100c09bc in main () at main.c:22
-22              printf("%s: %d letters\n", words[i], count_letters(words[i]));
+#2  0x00000000100c09bc in main () at main.c:19
+19              printf("%s: %d letters\n", words[i], count_letters(words[i]));
 (gdb) print i
 $2 = 2
 (gdb) quit
 ```
 
-How to read it: the crash is inside `strlen`, which `count_letters` called with `text` equal to `0x0` at `main.c:8`, which `main` called at `main.c:22` when `i` was 2. The bug is in `main`: the loop goes one step past the last word. The fix is `for (int i = 0; words[i] != NULL; i++)`; after it, `run-on-qnx.sh` prints both lines and no `Memory fault`.
+How to read it: the crash is inside `strlen`, which `count_letters` called with `text` equal to `0x0` at `main.c:7`, which `main` called at `main.c:19` when `i` was 2. The bug is in `main`: the loop goes one step past the last word. The fix is `for (int i = 0; words[i] != NULL; i++)`; after it, `run-on-qnx.sh` prints both lines and no `Memory fault`.
 
 Under `gdb` the lines before the crash are printed, because the program's output goes to a pseudo-terminal (`devc-pty` on the guest).
 

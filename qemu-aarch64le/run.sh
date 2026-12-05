@@ -18,6 +18,12 @@ fi
 
 mkdir -p output
 
+SMP="${QNX_QEMU_SMP:-2}"
+case "$SMP" in
+  1|2|3|4) ;;
+  *) echo "error: QNX_QEMU_SMP must be 1, 2, 3 or 4. Got: $SMP" >&2; exit 1 ;;
+esac
+
 ACCEL="${QNX_QEMU_ACCEL:-tcg}"
 CPU="cortex-a57"
 case "$ACCEL" in
@@ -46,7 +52,7 @@ esac
 exec qemu-system-aarch64 \
   -machine virt \
   -cpu "$CPU" \
-  -smp 2 \
+  -smp "$SMP" \
   -accel "$ACCEL" \
   -m 1G \
   -drive file=output/disk-qemu.vmdk,if=none,id=drv0 \

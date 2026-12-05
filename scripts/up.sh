@@ -117,6 +117,13 @@ qnx_ssh 'uname -a; echo ---; pidin -F "%a %n"'
 
 echo
 echo "QNX SDP 8.0 guest is up."
-echo "  ssh -p $QNX_SSH_PORT -i $QNX_SSH_KEY $QNX_SSH_USER@localhost"
-echo "Stop it with:"
-echo "  ./scripts/down.sh"
+if [[ "$QNX_TARGET_DIR" == "$QNX_DEFAULT_TARGET_DIR" ]]; then
+  echo "  ssh -p $QNX_SSH_PORT -i $QNX_SSH_KEY $QNX_SSH_USER@localhost"
+  echo "Stop it with:"
+  echo "  ./scripts/down.sh"
+else
+  # Another image folder has its own guest host key and its own pid file.
+  echo "  ssh -p $QNX_SSH_PORT -i $QNX_SSH_KEY -o UserKnownHostsFile=\"$QNX_TARGET_DIR/local/ssh-ident\" $QNX_SSH_USER@localhost"
+  echo "Stop it with:"
+  echo "  QNX_TARGET_DIR=\"$QNX_TARGET_DIR\" ./scripts/down.sh"
+fi

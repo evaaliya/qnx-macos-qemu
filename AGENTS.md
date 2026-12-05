@@ -45,7 +45,7 @@ QNX qnx-a64 8.0.0 2026/06/05-16:21:14EDT QEMU_virt aarch64le
 
 `./scripts/up.sh` is idempotent: a second run leaves an existing image and a running QEMU in place and deploys the example again. `./scripts/setup-docker.sh` does not delete `qnx-build`. `./scripts/build-image.sh` refuses to run while QEMU has the disk open.
 
-The guest keeps running after `up.sh` returns. Stop it with `down.sh`, which reads `~/qnxprojects/targets/qemu-qnx800-aarch64le/output/qemu.pid` and will not kill a pid that is not `qemu-system-aarch64`.
+The guest keeps running after `up.sh` returns. Stop it with `down.sh`, which reads `output/qemu.pid` in `QNX_TARGET_DIR` (by default `~/qnxprojects/targets/qemu-qnx800-aarch64le`) and will not kill a pid that is not `qemu-system-aarch64`.
 
 The Mac ports are `QNX_SSH_PORT` (default 2222, guest port 22) and `QNX_QCONN_PORT` (default 8000, guest `qconn` on 8000). Both bind to `127.0.0.1` only. Change the Mac port with the variable; do not edit `run.sh`.
 
